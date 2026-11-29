@@ -1,3 +1,9 @@
+import os
+import time
+
+def clear_screen():
+    os.system('cls' if os.name == 'nt' else 'clear')
+
 def show_banner():
     clear_screen()
     print("MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM   Sucodesu")
@@ -33,3 +39,6 @@ def show_banner():
     print("GitHub  : https://github.com/BC-809/DDoS-Attack_t3g85hxb670.git")
     print("==================================================================")
     print("")
+
+if __name__ == "__main__":
+    show_banner()
