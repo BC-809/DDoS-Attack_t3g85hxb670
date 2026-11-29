@@ -14,7 +14,7 @@
 
 "DDoS-Attack_t3g85hxb670" is a cross-platform, high-performance DDoS simulation tool available in **Python**, **Java**, and **C** implementations. It can send UDP flood packets to a specified IP and port. All versions are highly optimized and support multi-threading / multi-processing, batch sending, random ports, and more.
 
-The project also ships with an interactive shell — **Sucodesuddos** — which lets you enter a command-line environment with a single command from any directory. It supports **Chinese / English bilingual interactive modes** and can quickly locate, compile, and run any target file.
+The project also ships with an interactive shell — **Sucodesuddos** — which lets you enter a command-line environment with a single command **from any directory**. It supports **Chinese / English bilingual interactive modes**, and can quickly locate, compile, and run any target file — no `cd` or path memorization required.
 
 ---
 
@@ -97,6 +97,7 @@ DDOS-Attack/
 │   └── print-DDOS.py                → DDOS font preview (ALL)
 ├── Sucodesuddos.py                  → Interactive shell (Python source)
 ├── build.bat                        → Package + install Sucodesuddos.exe (Windows one-click)
+├── install.sh                       → Install Sucodesuddos (Linux / macOS one-click)
 ├── README-Chinese.md                → Chinese introduction
 ├── README.md                        → English introduction
 └── LICENSE                          → Open source license (GPLv3)
@@ -116,6 +117,8 @@ DDOS-Attack/
 - `cat` to quickly inspect source code
 - `selftest` to check environment dependencies at a glance
 - `-c` / `--chinese` to switch to Chinese interactive mode
+
+---
 
 ### Install (Windows)
 
@@ -143,34 +146,90 @@ Sucodesuddos --chinese
 
 You will enter the interactive shell — **no `cd` required**.
 
+---
+
 ### Install (Linux / macOS)
 
+**Prerequisites**: Python 3.8+ installed.
+
+**Steps**:
+
+1. Put `Sucodesuddos.py` and `install.sh` in the project root (same level as `DDOS/`)
+2. Run:
+
 ```bash
-# 1. Put it in the project root
-cp Sucodesuddos.py /path/to/DDOS-Attack/Sucodesuddos.py
-chmod +x /path/to/DDOS-Attack/Sucodesuddos.py
-
-# 2. Symlink into PATH
-sudo ln -sf /path/to/DDOS-Attack/Sucodesuddos.py /usr/local/bin/Sucodesuddos
-
-# 3. Set the project root (choose one)
-export SUCODES_ROOT=/path/to/DDOS-Attack         # current session
-echo 'export SUCODES_ROOT=/path/to/DDOS-Attack' >> ~/.bashrc   # persistent
+chmod +x install.sh
+./install.sh
 ```
 
-Then, from any directory:
+3. The script will automatically:
+   - Check for Python
+   - Install the source to `~/.local/share/Sucodesuddos/Sucodesuddos.py`
+   - Create a launcher `~/.local/bin/Sucodesuddos`
+   - Write the project root to `~/.local/share/Sucodesuddos/config`
+   - Check whether `~/.local/bin` is in `PATH`, and warn if not
+
+**install.sh options**:
+
+| Option | Description |
+|--------|-------------|
+| (none) | User-level install to `~/.local` (recommended, no sudo) |
+| `-s` / `--system` | System-level install to `/usr/local` (requires sudo) |
+| `-b` / `--binary` | Build single-file binary with PyInstaller (no system Python needed at runtime) |
+| `--lang=zh` / `--zh` | Force Chinese output |
+| `--lang=en` / `--en` | Force English output |
+| `--root=<dir>` | Manually specify project root |
+| `-h` / `--help` | Show help |
+
+**Examples**:
+
+```bash
+# User-level install (recommended)
+./install.sh
+
+# System-level install
+sudo ./install.sh --system
+
+# Single-file binary
+./install.sh --binary
+
+# Chinese output
+./install.sh --lang=zh
+
+# Combined
+sudo ./install.sh --system --binary --lang=zh
+```
+
+4. If `~/.local/bin` is not in `PATH`, follow the script's hint:
+
+```bash
+# bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+
+# zsh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+
+# fish
+fish_add_path ~/.local/bin
+```
+
+5. Open a new terminal, then from **any directory**:
 
 ```bash
 Sucodesuddos          # English mode
 Sucodesuddos -c       # Chinese mode
 ```
 
+---
+
 ### Example (English mode)
 
 ```text
 $ Sucodesuddos
 ==================================================================
-  Sucodesuddos Shell v1.3.1
+  Sucodesuddos Shell v1.3.2
   Project : D:\path\to\DDOS-Attack
   Platform: Windows AMD64
   Mode    : frozen (exe)
@@ -198,12 +257,14 @@ DDOS-Attack/
 Bye.
 ```
 
+---
+
 ### Example (Chinese mode `-c`)
 
 ```text
 $ Sucodesuddos -c
 ==================================================================
-  Sucodesuddos Shell v1.3.1
+  Sucodesuddos Shell v1.3.2
   项目根  : D:\path\to\DDOS-Attack
   平台    : Windows AMD64
   模式    : 已打包 (exe)
@@ -226,6 +287,8 @@ $ Sucodesuddos -c
 (Chinese help and per-file tutorials)
 ```
 
+---
+
 ### Command Reference
 
 | Command | Description |
@@ -247,6 +310,8 @@ $ Sucodesuddos -c
 | `selftest` | Environment check (Python / Java / gcc / project files) |
 | `exit` / `quit` / `q` | Exit |
 
+---
+
 ### `run` Language Argument Rules
 
 > **Core rule**: explicit `c` → Chinese; explicit `e` → English; **omitted or invalid suffix → current shell language**.
@@ -267,6 +332,8 @@ $ Sucodesuddos -c
 | `cat 01` | English | Chinese | Follows the same rule |
 | `cat 01n` | English | Chinese | Follows the same rule |
 
+---
+
 ### Argument Error Rules
 
 | Input | Output |
@@ -278,20 +345,40 @@ $ Sucodesuddos -c
 
 **Format error → `ERROR`; valid format but missing file → `[!] No matching file`**, so you can distinguish them.
 
+---
+
 ### Command-line Launch Arguments
 
 | Argument | Description |
 |----------|-------------|
 | `-c` / `--chinese` | Enter Chinese interactive mode |
-| `--root <dir>` | Override project root (takes precedence over `SUCODES_ROOT`) |
+| `--root <dir>` | Override project root (takes precedence over env var and config file) |
 | `--version` | Show version |
 | `-h` / `--help` | Show usage help (in the language selected by `-c`) |
 
-### Environment Variables
+---
 
-| Variable | Description |
-|----------|-------------|
-| `SUCODES_ROOT` | Path to the project root (folder containing `DDOS/`). `build.bat` sets this automatically; when set manually, you can launch from any directory |
+### Project-Root Resolution Order
+
+`Sucodesuddos` resolves the project root in the following order:
+
+1. `--root <dir>` (CLI argument, highest priority)
+2. `SUCODES_ROOT` environment variable
+3. Config file (written automatically by `install.sh` / `build.bat`)
+4. exe directory (Windows frozen mode only)
+5. Current working directory (fallback)
+
+As long as 1–3 hits, you **do not need to `cd` into the project directory**.
+
+---
+
+### Environment Variables and Config File
+
+| Name | Platform | Description |
+|------|----------|-------------|
+| `SUCODES_ROOT` | Windows / Linux / macOS | Project root path (optional; overrides config file) |
+| Config file (Windows) | User environment variable | `build.bat` writes `SUCODES_ROOT` |
+| Config file (Linux / macOS) | `~/.local/share/Sucodesuddos/config` (user)<br>`/usr/local/share/Sucodesuddos/config` (system) | `install.sh` writes `SUCODES_ROOT=<path>` |
 
 Set manually (Windows, persistent):
 
@@ -299,18 +386,40 @@ Set manually (Windows, persistent):
 setx SUCODES_ROOT "D:\path\to\DDOS-Attack"
 ```
 
-(Linux / macOS):
+Set manually (Linux / macOS):
 
 ```bash
 export SUCODES_ROOT=/path/to/DDOS-Attack
 ```
 
+---
+
 ### Uninstall
 
-Delete the `%LOCALAPPDATA%\Sucodesuddos\` directory and remove that folder from the user PATH. To also remove `SUCODES_ROOT`:
+**Windows**:
 
 ```cmd
+REM 1. Remove install directory
+rmdir /s /q "%LOCALAPPDATA%\Sucodesuddos"
+
+REM 2. Remove %LOCALAPPDATA%\Sucodesuddos from user PATH (GUI or PowerShell)
+
+REM 3. Remove SUCODES_ROOT (optional)
 REG delete HKCU\Environment /v SUCODES_ROOT /f
+```
+
+**Linux / macOS**:
+
+```bash
+# User-level install
+rm -rf ~/.local/share/Sucodesuddos
+rm -f  ~/.local/bin/Sucodesuddos
+
+# System-level install
+sudo rm -rf /usr/local/share/Sucodesuddos
+sudo rm -f  /usr/local/bin/Sucodesuddos
+
+# No environment variables to clean (install.sh writes only the config file)
 ```
 
 ---
@@ -344,7 +453,7 @@ REG delete HKCU\Environment /v SUCODES_ROOT /f
 ### Sucodesuddos Shell
 
 - **Python 3.8+** (needed for packaging to exe and for `run .py`)
-- **PyInstaller** (`build.bat` installs it automatically)
+- **PyInstaller** (`build.bat` / `install.sh --binary` installs it automatically)
 - Optional: `javac` / `java` / `gcc` (for `run` to compile `.java` / `.c`)
 
 ---
