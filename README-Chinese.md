@@ -14,7 +14,7 @@
 
 「 DDoS-Attack_t3g85hxb670 」是一个跨平台的高性能 DDoS 模拟工具，支持 **Python**、**Java** 和 **C 语言** 三种实现版本，能够向指定 IP 和端口发送 UDP 洪水数据包。所有版本均采用高性能优化设计，支持多线程 / 多进程、批量发送、随机端口等特性。
 
-项目还附带一个交互式 shell —— **Sucodesuddos**，可以在任意目录下一条命令进入命令行交互环境，快速定位、编译并运行任意目标文件。
+项目还附带一个交互式 shell —— **Sucodesuddos**，可以在任意目录下一条命令进入命令行交互环境，支持**中文 / 英文双语交互模式**，快速定位、编译并运行任意目标文件。
 
 ---
 
@@ -32,6 +32,7 @@
 - 日志记录支持
 - 艺术字启动界面（需要 figlet 支持）
 - **Sucodesuddos 交互式 shell**（任意目录一条命令启动，无需 `cd`）
+- **Sucodesuddos 双语交互模式**（`-c` / `--chinese` 切换中文）
 
 ### Python 版特性
 
@@ -107,13 +108,19 @@ DDOS-Attack/
 
 ### 简介
 
-`Sucodesuddos` 是一个交互式命令行工具，进入后提供统一提示符 `[Sucodesuddos]> `，可以：
+`Sucodesuddos` 是一个交互式命令行工具，进入后提供统一提示符 `[Sucodesuddos]> `（**中英文模式提示符完全一样**），可以：
 
 - 用 `ls` 查看项目结构
 - 用 `help` 查看所有命令和各文件使用教程
 - 用 `run` 一条命令编译并运行任意目标文件（自动识别 `.py` / `.c` / `.java`）
 - 用 `cat` 快速查看源码
 - 用 `selftest` 一键检查环境依赖
+- 用 `-c` / `--chinese` 切换中文交互模式
+
+### 版本
+
+- **当前版本**：v1.3.1
+- **新增**：`-c` / `--chinese` 中文模式；`run` 语言无效时降级为当前 shell 语言
 
 ### 安装（Windows）
 
@@ -131,7 +138,12 @@ DDOS-Attack/
 5. 在**任意目录**输入：
 
 ```cmd
+REM 英文模式（默认）
 Sucodesuddos
+
+REM 中文模式
+Sucodesuddos -c
+Sucodesuddos --chinese
 ```
 
 即可进入交互式 shell，**不需要 `cd` 到项目目录**。
@@ -151,14 +163,19 @@ export SUCODES_ROOT=/path/to/DDOS-Attack         # 当前会话
 echo 'export SUCODES_ROOT=/path/to/DDOS-Attack' >> ~/.bashrc   # 永久
 ```
 
-之后在任意目录输入 `Sucodesuddos` 即可。
+之后在任意目录输入：
 
-### 使用示例
+```bash
+Sucodesuddos          # 英文模式
+Sucodesuddos -c       # 中文模式
+```
+
+### 使用示例（英文模式）
 
 ```text
 $ Sucodesuddos
 ==================================================================
-  Sucodesuddos Shell v1.2.1
+  Sucodesuddos Shell v1.3.1
   Project : D:\path\to\DDOS-Attack
   Platform: Windows AMD64
   Mode    : frozen (exe)
@@ -168,48 +185,16 @@ $ Sucodesuddos
 
 [Sucodesuddos]> ls
 DDOS-Attack/
-DDOS-Attack/
 ├── DDOS/
-│   ├── Chinese/
-│   │   ├── DDOS-Attack_01_c.py      → 攻击代码文件（完整版），中文
-│   │   ├── DDOS-Attack_02_c.py      → 快捷版（纯命令行，无艺术字），中文
-│   │   ├── DDOS-Attack_03_c.py      → 可伪造源 IP 版本（需 ROOT 权限），中文
-│   │   ├── DDOS-Attack_04_c.py      → Minecraft Java 假人攻击，中文
-│   │   ├── DDOS-Attack_05_c.c       → C 语言版本，仅适用于 Windows，中文
-│   │   ├── DDOS-Attack_06_c.java    → Java 版本，中文
-│   │   └── DDOS-Attack_07_c.c       → C 语言版本，仅适用于 Linux，中文
-│   └── English/
-│       ├── DDOS-Attack_01_e.py      → 攻击代码文件（完整版），英文
-│       ├── DDOS-Attack_02_e.py      → 快捷版（纯命令行，无艺术字），英文
-│       ├── DDOS-Attack_03_e.py      → 可伪造源 IP 版本（需 ROOT 权限），英文
-│       ├── DDOS-Attack_04_e.py      → Minecraft Java 假人攻击，英文
-│       ├── DDOS-Attack_05_e.c       → C 语言版本，仅适用于 Windows，英文
-│       ├── DDOS-Attack_06_e.java    → Java 版本，英文
-│       └── DDOS-Attack_07_e.c       → C 语言版本，仅适用于 Linux，英文
-├── Launcher/
-│   ├── LauncherWindows.bat          → Windows 运行文件（自动安装依赖，并选择文件运行）
-│   └── LauncherLinux                → Linux 运行文件（自动安装依赖，并选择文件运行）
-├── Art/
-│   ├── Figlet_DDOS-Attack           → figlet 字体预览（DDOS-Attack）
-│   ├── Figlet_AttackStarting        → figlet 字体预览（Attack Starting）
-│   └── print-DDOS.py                → DDOS 字体预览（ALL）
-├── Sucodesuddos.py                  → 交互式 shell（Python 源码）
-├── build.bat                        → 打包 + 安装 Sucodesuddos.exe（Windows 一键）
-├── README-Chinese.md                → 中文介绍
-├── README.md                        → 英文介绍
-└── LICENSE                          → 开源许可（GPLv3）
+...
 
 [Sucodesuddos]> run 01c
 [>] Running: D:\path\to\DDOS-Attack\DDOS\Chinese\DDOS-Attack_01_c.py
 （进入 01 的交互界面）
 
-[Sucodesuddos]> run 02c -t 127.0.0.1 -p 8080 -g 0.001 -y
-[>] Running: ...\DDOS-Attack_02_c.py
+[Sucodesuddos]> run 02e -t 127.0.0.1 -p 8080 -g 0.001 -y
+[>] Running: ...\DDOS-Attack_02_e.py
 [>] Args: -t 127.0.0.1 -p 8080 -g 0.001 -y
-
-[Sucodesuddos]> run 07c -t 127.0.0.1 -p 8080 -g 0.001 -y
-[>] gcc -O3 -pthread -o /tmp/sucodes_xxx/udp_flood ...\DDOS-Attack_07_c.c
-[>] /tmp/sucodes_xxx/udp_flood -t 127.0.0.1 -p 8080 -g 0.001 -y
 
 [Sucodesuddos]> help
 （显示所有命令和 01-07 各文件使用教程）
@@ -218,12 +203,40 @@ DDOS-Attack/
 Bye.
 ```
 
+### 使用示例（中文模式 `-c`）
+
+```text
+$ Sucodesuddos -c
+==================================================================
+  Sucodesuddos Shell v1.3.1
+  项目根  : D:\path\to\DDOS-Attack
+  平台    : Windows AMD64
+  模式    : 已打包 (exe)
+==================================================================
+[+] 项目根目录: D:\path\to\DDOS-Attack
+[*] 输入 'help' 查看命令，'ls' 查看项目树，'exit' 退出。
+
+[Sucodesuddos]> run 01
+[>] 正在运行: ...\DDOS\Chinese\DDOS-Attack_01_c.py
+
+[Sucodesuddos]> run 01n
+[>] 正在运行: ...\DDOS\Chinese\DDOS-Attack_01_c.py
+（非法后缀 → 当前模式语言）
+
+[Sucodesuddos]> run 01e
+[>] 正在运行: ...\DDOS\English\DDOS-Attack_01_e.py
+（显式 e 永远英文）
+
+[Sucodesuddos]> help
+（显示中文帮助和 01-07 各文件使用教程）
+```
+
 ### 命令速查
 
 | 命令 | 说明 |
 |------|------|
 | `ls` / `list` / `ll` | 显示项目树 |
-| `help` | 显示所有命令 + 各文件使用教程 |
+| `help` | 显示所有命令 + 各文件使用教程（随 shell 语言） |
 | `help run` | `run` 子命令帮助 |
 | `help cat` | `cat` 子命令帮助 |
 | `run <id><lang>` | 按编号运行，如 `run 01c` / `run 01e` |
@@ -241,17 +254,23 @@ Bye.
 
 ### `run` 的语言参数规则
 
-| 写法 | 实际语言 | 说明 |
-|------|---------|------|
-| `run 01c` | Chinese | `c` 选择中文 |
-| `run 01C` | Chinese | 大小写不敏感 |
-| `run 01e` | English | `e` 选择英文 |
-| `run 01n` | English | 后缀非 `c` 时静默降级为英文 |
-| `run 01x` | English | 同上 |
-| `run 01` | English | 无后缀时默认英文 |
-| `run 1c` | Chinese | 编号前导零可省略 |
-| `run 01 c` | Chinese | 空格分隔写法 |
-| `run 01 -t 1.1.1.1 -p 53 -g 1` | English | `-t` 是参数，不是语言 |
+> **核心规则**：显式 `c` → 中文；显式 `e` → 英文；**省略或非法后缀 → 当前 shell 语言**。
+
+| 写法 | 英文模式 `Sucodesuddos` | 中文模式 `Sucodesuddos -c` | 说明 |
+|------|----------------------|---------------------------|------|
+| `run 01c` | 中文 | 中文 | 显式 `c` |
+| `run 01C` | 中文 | 中文 | 大小写不敏感 |
+| `run 01e` | 英文 | 英文 | 显式 `e` |
+| `run 01E` | 英文 | 英文 | 大小写不敏感 |
+| `run 01` | **英文** | **中文** | 无后缀 → 当前模式 |
+| `run 01n` | **英文** | **中文** | 非法后缀 → 当前模式 |
+| `run 01x` | **英文** | **中文** | 非法后缀 → 当前模式 |
+| `run 01nt` | **英文** | **中文** | 非法后缀 → 当前模式 |
+| `run 1c` | 中文 | 中文 | 前导零可省略 |
+| `run 01 c` | 中文 | 中文 | 空格分隔写法 |
+| `run 01 -t 1.1.1.1 -p 53 -g 1` | **英文** + 参数 | **中文** + 参数 | `-t` 是参数，不是语言 |
+| `cat 01` | 英文 | 中文 | 同 `run` 规则 |
+| `cat 01n` | 英文 | 中文 | 同 `run` 规则 |
 
 ### 参数错误规则
 
@@ -263,6 +282,15 @@ Bye.
 | `run 99c`（合法格式，文件不存在） | `[!] No matching file: DDOS-Attack_99_c` |
 
 **格式错误 → `ERROR`；格式正确但文件不存在 → `[!] No matching file`**，便于区分。
+
+### 命令行启动参数
+
+| 参数 | 说明 |
+|------|------|
+| `-c` / `--chinese` | 进入中文交互模式 |
+| `--root <dir>` | 指定项目根目录（覆盖 `SUCODES_ROOT`） |
+| `--version` | 显示版本号 |
+| `-h` / `--help` | 显示用法帮助（随 `-c` 语言） |
 
 ### 环境变量
 
