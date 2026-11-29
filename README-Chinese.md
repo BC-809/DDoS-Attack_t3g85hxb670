@@ -117,11 +117,6 @@ DDOS-Attack/
 - 用 `selftest` 一键检查环境依赖
 - 用 `-c` / `--chinese` 切换中文交互模式
 
-### 版本
-
-- **当前版本**：v1.3.1
-- **新增**：`-c` / `--chinese` 中文模式；`run` 语言无效时降级为当前 shell 语言
-
 ### 安装（Windows）
 
 **前置要求**：本机已安装 Python 3.8+，且 `python` 或 `py` 命令在 PATH 中可用。
