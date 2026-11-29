@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+
 import os
 import sys
 import shlex
@@ -10,7 +11,7 @@ import tempfile
 import platform
 import re
 
-VERSION = "1.3.2"
+VERSION = "1.3.3"
 PROMPT = "[Sucodesuddos]> "
 
 IS_FROZEN = getattr(sys, 'frozen', False)
@@ -303,36 +304,69 @@ class SucodesuddosShell:
             print(c(C.RED, self.t('unknown_cmd', cmd=cmd)))
             print(c(C.GRAY, self.t('try_help')))
 
-    # ---------- ls ----------
+    # ---------- ls (bilingual) ----------
     def cmd_ls(self, args):
-        print("""DDOS-Attack/
+        if self.lang == 'zh':
+            print("""DDOS-Attack/
+├── DDOS/
+│   ├── Chinese/
+│   │   ├── DDOS-Attack_01_c.py      → 攻击代码文件（完整版），中文
+│   │   ├── DDOS-Attack_02_c.py      → 快捷版（纯命令行，无艺术字），中文
+│   │   ├── DDOS-Attack_03_c.py      → 可伪造源 IP 版本（需 ROOT 权限），中文
+│   │   ├── DDOS-Attack_04_c.py      → Minecraft Java 假人攻击，中文
+│   │   ├── DDOS-Attack_05_c.c       → C 语言版本，仅适用于 Windows，中文
+│   │   ├── DDOS-Attack_06_c.java    → Java 版本，中文
+│   │   └── DDOS-Attack_07_c.c       → C 语言版本，仅适用于 Linux，中文
+│   └── English/
+│       ├── DDOS-Attack_01_e.py      → 攻击代码文件（完整版），英文
+│       ├── DDOS-Attack_02_e.py      → 快捷版（纯命令行，无艺术字），英文
+│       ├── DDOS-Attack_03_e.py      → 可伪造源 IP 版本（需 ROOT 权限），英文
+│       ├── DDOS-Attack_04_e.py      → Minecraft Java 假人攻击，英文
+│       ├── DDOS-Attack_05_e.c       → C 语言版本，仅适用于 Windows，英文
+│       ├── DDOS-Attack_06_e.java    → Java 版本，英文
+│       └── DDOS-Attack_07_e.c       → C 语言版本，仅适用于 Linux，英文
+├── Launcher/
+│   ├── LauncherWindows.bat          → Windows 运行文件（自动安装依赖，并选择文件运行）
+│   └── LauncherLinux                → Linux 运行文件（自动安装依赖，并选择文件运行）
+├── Art/
+│   ├── Figlet_DDOS-Attack           → figlet 字体预览（DDOS-Attack）
+│   ├── Figlet_AttackStarting        → figlet 字体预览（Attack Starting）
+│   └── print-DDOS.py                → DDOS 字体预览（ALL）
+├── Sucodesuddos.py                  → 交互式 shell（Python 源码）
+├── build.bat                        → 打包 + 安装 Sucodesuddos.exe（Windows 一键）
+├── install.sh                       → 安装 Sucodesuddos（Linux / macOS 一键）
+├── README-Chinese.md                → 中文介绍
+├── README.md                        → 英文介绍
+└── LICENSE                          → 开源许可（GPLv3）""")
+        else:
+            print("""DDOS-Attack/
 ├── DDOS/
 │   ├── Chinese/
 │   │   ├── DDOS-Attack_01_c.py      → Attack code file (full version), Chinese
-│   │   ├── DDOS-Attack_02_c.py      → Quick version (skips ASCII art loading), Chinese
-│   │   ├── DDOS-Attack_03_c.py      → Version with spoofable source IP (requires ROOT privileges), Chinese
-│   │   ├── DDOS-Attack_04_c.py      → Minecraft_Java fake player attack, Chinese
+│   │   ├── DDOS-Attack_02_c.py      → Quick version (pure CLI, no ASCII art), Chinese
+│   │   ├── DDOS-Attack_03_c.py      → Source-IP spoofing version (requires ROOT), Chinese
+│   │   ├── DDOS-Attack_04_c.py      → Minecraft Java fake-player attack, Chinese
 │   │   ├── DDOS-Attack_05_c.c       → C language version, Windows only, Chinese
 │   │   ├── DDOS-Attack_06_c.java    → Java version, Chinese
 │   │   └── DDOS-Attack_07_c.c       → C language version, Linux only, Chinese
 │   └── English/
-│        ├── DDOS-Attack_01_e.py      → Attack code file (full version), English
-│        ├── DDOS-Attack_02_e.py      → Quick version (skips ASCII art loading), English
-│        ├── DDOS-Attack_03_e.py      → Version with spoofable source IP (requires ROOT privileges), English
-│        ├── DDOS-Attack_04_e.py      → Minecraft_Java fake player attack, English
-│        ├── DDOS-Attack_05_e.c       → C language version, Windows only, English
-│        ├── DDOS-Attack_06_e.java    → Java version, English
-│        └── DDOS-Attack_07_e.c       → C language version, Linux only, English
+│       ├── DDOS-Attack_01_e.py      → Attack code file (full version), English
+│       ├── DDOS-Attack_02_e.py      → Quick version (pure CLI, no ASCII art), English
+│       ├── DDOS-Attack_03_e.py      → Source-IP spoofing version (requires ROOT), English
+│       ├── DDOS-Attack_04_e.py      → Minecraft Java fake-player attack, English
+│       ├── DDOS-Attack_05_e.c       → C language version, Windows only, English
+│       ├── DDOS-Attack_06_e.java    → Java version, English
+│       └── DDOS-Attack_07_e.c       → C language version, Linux only, English
 ├── Launcher/
-│   ├── LauncherWindows.bat          → Windows run file (auto installs deps, selects file to run)
-│   └── LauncherLinux                → Linux run file (auto installs deps, selects file to run)
+│   ├── LauncherWindows.bat          → Windows run file (auto-installs deps and selects a file to run)
+│   └── LauncherLinux                → Linux run file (auto-installs deps and selects a file to run)
 ├── Art/
 │   ├── Figlet_DDOS-Attack           → figlet font preview (DDOS-Attack)
 │   ├── Figlet_AttackStarting        → figlet font preview (Attack Starting)
 │   └── print-DDOS.py                → DDOS font preview (ALL)
 ├── Sucodesuddos.py                  → Interactive shell (Python source)
-├── build.bat                        → Build + install Sucodesuddos.exe (Windows)
-├── install.sh                       → Install Sucodesuddos on Linux/macOS
+├── build.bat                        → Package + install Sucodesuddos.exe (Windows one-click)
+├── install.sh                       → Install Sucodesuddos (Linux / macOS one-click)
 ├── README-Chinese.md                → Chinese introduction
 ├── README.md                        → English introduction
 └── LICENSE                          → Open source license (GPLv3)""")
