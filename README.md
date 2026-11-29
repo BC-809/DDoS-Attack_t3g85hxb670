@@ -12,7 +12,7 @@
 
 ## Project Overview
 
-"DDoS-Attack_t3g85hxb670" is a cross-platform, high-performance DDoS simulation tool available in **Python**, **Java**, and **C** implementations. It can send UDP flood packets to a specified IP and port. All versions are highly optimized and support multi-threading / multi-processing, batch sending, random ports, and more.
+「 DDoS-Attack_t3g85hxb670 」is a cross-platform, high-performance DDoS simulation tool available in **Python**, **Java**, and **C** implementations. It can send UDP flood packets to a specified IP and port. All versions are highly optimized and support multi-threading / multi-processing, batch sending, random ports, and more.
 
 The project also ships with an interactive shell — **Sucodesuddos** — which lets you enter a command-line environment with a single command **from any directory**. It supports **Chinese / English bilingual interactive modes**, and can quickly locate, compile, and run any target file — no `cd` or path memorization required.
 
