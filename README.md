@@ -117,11 +117,6 @@ DDOS-Attack/
 - `selftest` to check environment dependencies at a glance
 - `-c` / `--chinese` to switch to Chinese interactive mode
 
-### Version
-
-- **Current version**: v1.3.1
-- **New**: `-c` / `--chinese` Chinese mode; `run` invalid language suffix now falls back to the current shell language
-
 ### Install (Windows)
 
 **Prerequisites**: Python 3.8+ installed, with `python` or `py` available on PATH.
