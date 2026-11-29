@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-
 import os
 import sys
 import shlex
@@ -11,7 +10,7 @@ import tempfile
 import platform
 import re
 
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 PROMPT = "[Sucodesuddos]> "
 
 IS_FROZEN = getattr(sys, 'frozen', False)
@@ -66,6 +65,7 @@ MSG = {
         'proj_missing': "[!] Project root not detected.",
         'proj_missing_1': "    cd into the DDOS-Attack directory, or set SUCODES_ROOT.",
         'proj_missing_2': "    Example: set SUCODES_ROOT=D:\\path\\to\\DDOS-Attack",
+        'proj_missing_3': "    Or run install.sh / build.bat once to record the root automatically.",
         'welcome_hint': "[*] Type 'help' for commands, 'ls' for project tree, 'exit' to quit.",
         'running': "[>] Running: {path}",
         'args': "[>] Args: {args}",
@@ -95,8 +95,8 @@ MSG = {
         'cli_help_ver': "  --version        Show version",
         'cli_help_env': "Environment:",
         'cli_help_env_root': "  SUCODES_ROOT     Project root (folder containing DDOS/)",
-        'cli_help_tip': "Tip: run build.bat once to set SUCODES_ROOT automatically.",
-        'cli_help_tip2': "     After that, you can launch from any folder.",
+        'cli_help_tip': "Tip: run install.sh (Linux/macOS) or build.bat (Windows) once",
+        'cli_help_tip2': "     to record the project root automatically.",
         'cli_lang': "Language: English (default). Use -c/--chinese for Chinese.",
         'cli_lang_zh': "Language: Chinese (--chinese). Omit -c for English.",
     },
@@ -114,6 +114,7 @@ MSG = {
         'proj_missing': "[!] 未检测到项目根目录。",
         'proj_missing_1': "    请 cd 到 DDOS-Attack 目录，或设置环境变量 SUCODES_ROOT。",
         'proj_missing_2': "    示例: set SUCODES_ROOT=D:\\path\\to\\DDOS-Attack",
+        'proj_missing_3': "    或运行一次 install.sh / build.bat 自动记录项目根。",
         'welcome_hint': "[*] 输入 'help' 查看命令，'ls' 查看项目树，'exit' 退出。",
         'running': "[>] 正在运行: {path}",
         'args': "[>] 参数: {args}",
@@ -143,12 +144,38 @@ MSG = {
         'cli_help_ver': "  --version        显示版本",
         'cli_help_env': "环境变量:",
         'cli_help_env_root': "  SUCODES_ROOT     项目根目录（包含 DDOS/ 的目录）",
-        'cli_help_tip': "提示: 运行一次 build.bat 会自动设置 SUCODES_ROOT。",
-        'cli_help_tip2': "      之后可在任意目录启动。",
+        'cli_help_tip': "提示: 运行一次 install.sh（Linux/macOS）或 build.bat（Windows）",
+        'cli_help_tip2': "      即可自动记录项目根目录。",
         'cli_lang': "语言: 英文（默认）。用 -c/--chinese 切换中文。",
         'cli_lang_zh': "语言: 中文（--chinese）。省略 -c 则为英文。",
     }
 }
+
+
+# ==================== Config file reader ====================
+def _load_config_root():
+    # Read project root from install.sh / build.bat generated config
+    candidates = [
+        os.path.expanduser("~/.local/share/Sucodesuddos/config"),
+        "/usr/local/share/Sucodesuddos/config",
+        os.path.expanduser("~/.config/Sucodesuddos/config"),
+    ]
+    for cfg_path in candidates:
+        try:
+            if not os.path.isfile(cfg_path):
+                continue
+            with open(cfg_path, 'r', encoding='utf-8') as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith("#") or not line:
+                        continue
+                    if line.startswith("SUCODES_ROOT="):
+                        root = line[len("SUCODES_ROOT="):].strip()
+                        if root and os.path.isdir(root):
+                            return root
+        except OSError:
+            continue
+    return None
 
 
 class SucodesuddosShell:
@@ -223,6 +250,7 @@ class SucodesuddosShell:
             print(c(C.YELLOW, self.t('proj_missing')))
             print(c(C.YELLOW, self.t('proj_missing_1')))
             print(c(C.YELLOW, self.t('proj_missing_2')))
+            print(c(C.YELLOW, self.t('proj_missing_3')))
         print(c(C.GRAY, self.t('welcome_hint')))
         print()
 
@@ -304,6 +332,7 @@ class SucodesuddosShell:
 │   └── print-DDOS.py                → DDOS font preview (ALL)
 ├── Sucodesuddos.py                  → Interactive shell (Python source)
 ├── build.bat                        → Build + install Sucodesuddos.exe (Windows)
+├── install.sh                       → Install Sucodesuddos on Linux/macOS
 ├── README-Chinese.md                → Chinese introduction
 ├── README.md                        → English introduction
 └── LICENSE                          → Open source license (GPLv3)""")
@@ -466,12 +495,10 @@ class SucodesuddosShell:
             print(c(C.YELLOW, self.t('interrupted')))
 
     def _default_lang(self):
-        # Current shell language determines the fallback
         return 'c' if self.lang == 'zh' else 'e'
 
     def _resolve_target(self, args):
-        # Form 1: digits + alphabetic suffix (e.g. 01c / 01e / 01n / 01x)
-        # 'c' -> Chinese; 'e' -> English; anything else -> current shell language
+        # Form 1: digits + alphabetic suffix (01c / 01e / 01n / 01x)
         m = re.match(r'^(\d+)([a-zA-Z]+)$', args[0])
         if m:
             id_str = f"{int(m.group(1)):02d}"
@@ -481,11 +508,11 @@ class SucodesuddosShell:
             elif suffix == 'e':
                 lang = 'e'
             else:
-                lang = self._default_lang()   # invalid suffix -> current shell language
+                lang = self._default_lang()
             file_name = f"DDOS-Attack_{id_str}_{lang}"
             return self._find_target(file_name), args[1:]
 
-        # Form 2: pure digits (e.g. 01 / 1). Separated c/e still honored.
+        # Form 2: pure digits (01 / 1)
         if args[0].isdigit():
             id_str = f"{int(args[0]):02d}"
             if len(args) >= 2 and args[1].lower() in ('c', 'e'):
@@ -712,7 +739,12 @@ def _print_cli_help(lang):
 
 
 def main():
-    # Priority: --root > SUCODES_ROOT > cwd(if has DDOS/) > exe dir > cwd
+    # Start directory priority:
+    #   1. --root <dir>
+    #   2. SUCODES_ROOT env var
+    #   3. install.sh / build.bat generated config file
+    #   4. exe directory (frozen mode only)
+    #   5. cwd
     args = sys.argv[1:]
     shell_lang = 'en'
 
@@ -732,9 +764,14 @@ def main():
         start_dir = args[1]
     else:
         start_dir = os.getcwd()
+
         env_root = os.environ.get("SUCODES_ROOT")
+        cfg_root = _load_config_root()
+
         if env_root and os.path.isdir(env_root):
             start_dir = env_root
+        elif cfg_root:
+            start_dir = cfg_root
         elif IS_FROZEN:
             exe_dir = os.path.dirname(os.path.abspath(sys.executable))
             if os.path.isdir(os.path.join(exe_dir, "DDOS")):
