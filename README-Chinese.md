@@ -14,7 +14,7 @@
 
 「 DDoS-Attack_t3g85hxb670 」是一个跨平台的高性能 DDoS 模拟工具，支持 **Python**、**Java** 和 **C 语言** 三种实现版本，能够向指定 IP 和端口发送 UDP 洪水数据包。所有版本均采用高性能优化设计，支持多线程 / 多进程、批量发送、随机端口等特性。
 
-项目还附带一个交互式 shell —— **Sucodesuddos**，可以在任意目录下一条命令进入命令行交互环境，支持**中文 / 英文双语交互模式**，快速定位、编译并运行任意目标文件。
+项目还附带一个交互式 shell —— **Sucodesuddos**，可以在**任意目录**下一条命令进入命令行交互环境，支持**中文 / 英文双语交互模式**，快速定位、编译并运行任意目标文件，无需手动 `cd` 或记路径。
 
 ---
 
@@ -25,7 +25,7 @@
 - 简洁的命令行交互界面 + 完整的命令行参数支持
 - 可自定义目标 IP、端口、总流量（GB）、线程数、突发大小等参数
 - 攻击前自动检测目标可达性（避免无效攻击）
-- 实时进度条显示（发送进度、速率、剩余时间、丢包统计）
+- 实时进度显示（发送进度、速率、剩余时间、丢包统计）
 - 增量统计更新（减少锁竞争，提升高并发性能）
 - 重试机制（仅针对 EAGAIN / EWOULDBLOCK 重试）
 - 立即停止（Ctrl+C 信号处理）
@@ -97,6 +97,7 @@ DDOS-Attack/
 │   └── print-DDOS.py                → DDOS 字体预览（ALL）
 ├── Sucodesuddos.py                  → 交互式 shell（Python 源码）
 ├── build.bat                        → 打包 + 安装 Sucodesuddos.exe（Windows 一键）
+├── install.sh                       → 安装 Sucodesuddos（Linux / macOS 一键）
 ├── README-Chinese.md                → 中文介绍
 ├── README.md                        → 英文介绍
 └── LICENSE                          → 开源许可（GPLv3）
@@ -116,6 +117,8 @@ DDOS-Attack/
 - 用 `cat` 快速查看源码
 - 用 `selftest` 一键检查环境依赖
 - 用 `-c` / `--chinese` 切换中文交互模式
+
+---
 
 ### 安装（Windows）
 
@@ -143,34 +146,90 @@ Sucodesuddos --chinese
 
 即可进入交互式 shell，**不需要 `cd` 到项目目录**。
 
+---
+
 ### 安装（Linux / macOS）
 
+**前置要求**：本机已安装 Python 3.8+。
+
+**步骤**：
+
+1. 把 `Sucodesuddos.py` 和 `install.sh` 放在项目根目录（和 `DDOS/` 同级）
+2. 执行：
+
 ```bash
-# 1. 放到项目根
-cp Sucodesuddos.py /path/to/DDOS-Attack/Sucodesuddos.py
-chmod +x /path/to/DDOS-Attack/Sucodesuddos.py
-
-# 2. 软链到 PATH
-sudo ln -sf /path/to/DDOS-Attack/Sucodesuddos.py /usr/local/bin/Sucodesuddos
-
-# 3. 设置项目根（任选其一）
-export SUCODES_ROOT=/path/to/DDOS-Attack         # 当前会话
-echo 'export SUCODES_ROOT=/path/to/DDOS-Attack' >> ~/.bashrc   # 永久
+chmod +x install.sh
+./install.sh
 ```
 
-之后在任意目录输入：
+3. 脚本会自动：
+   - 检查 Python
+   - 把源码安装到 `~/.local/share/Sucodesuddos/Sucodesuddos.py`
+   - 创建启动器 `~/.local/bin/Sucodesuddos`
+   - 把项目根写入 `~/.local/share/Sucodesuddos/config`
+   - 检查 `~/.local/bin` 是否在 `PATH` 中，不在则提示添加
+
+**install.sh 可选参数**：
+
+| 参数 | 说明 |
+|------|------|
+| （无） | 用户级安装到 `~/.local`（推荐，无需 sudo） |
+| `-s` / `--system` | 系统级安装到 `/usr/local`（需要 sudo） |
+| `-b` / `--binary` | 用 PyInstaller 打包成单文件二进制后安装（不依赖系统 Python） |
+| `--lang=zh` / `--zh` | 强制中文输出 |
+| `--lang=en` / `--en` | 强制英文输出 |
+| `--root=<dir>` | 手动指定项目根目录 |
+| `-h` / `--help` | 显示帮助 |
+
+**示例**：
+
+```bash
+# 用户级安装（推荐）
+./install.sh
+
+# 系统级安装
+sudo ./install.sh --system
+
+# 打包成单文件二进制
+./install.sh --binary
+
+# 中文输出
+./install.sh --lang=zh
+
+# 组合使用
+sudo ./install.sh --system --binary --lang=zh
+```
+
+4. 如果 `~/.local/bin` 不在 `PATH`，按脚本提示加入 shell rc 文件：
+
+```bash
+# bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+
+# zsh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+
+# fish
+fish_add_path ~/.local/bin
+```
+
+5. 新开终端，在**任意目录**输入：
 
 ```bash
 Sucodesuddos          # 英文模式
 Sucodesuddos -c       # 中文模式
 ```
 
+---
+
 ### 使用示例（英文模式）
 
 ```text
 $ Sucodesuddos
 ==================================================================
-  Sucodesuddos Shell v1.3.1
+  Sucodesuddos Shell v1.3.2
   Project : D:\path\to\DDOS-Attack
   Platform: Windows AMD64
   Mode    : frozen (exe)
@@ -198,12 +257,14 @@ DDOS-Attack/
 Bye.
 ```
 
+---
+
 ### 使用示例（中文模式 `-c`）
 
 ```text
 $ Sucodesuddos -c
 ==================================================================
-  Sucodesuddos Shell v1.3.1
+  Sucodesuddos Shell v1.3.2
   项目根  : D:\path\to\DDOS-Attack
   平台    : Windows AMD64
   模式    : 已打包 (exe)
@@ -226,6 +287,8 @@ $ Sucodesuddos -c
 （显示中文帮助和 01-07 各文件使用教程）
 ```
 
+---
+
 ### 命令速查
 
 | 命令 | 说明 |
@@ -247,6 +310,8 @@ $ Sucodesuddos -c
 | `selftest` | 环境体检（Python / Java / gcc / 项目文件） |
 | `exit` / `quit` / `q` | 退出 |
 
+---
+
 ### `run` 的语言参数规则
 
 > **核心规则**：显式 `c` → 中文；显式 `e` → 英文；**省略或非法后缀 → 当前 shell 语言**。
@@ -267,6 +332,8 @@ $ Sucodesuddos -c
 | `cat 01` | 英文 | 中文 | 同 `run` 规则 |
 | `cat 01n` | 英文 | 中文 | 同 `run` 规则 |
 
+---
+
 ### 参数错误规则
 
 | 输入 | 输出 |
@@ -278,20 +345,40 @@ $ Sucodesuddos -c
 
 **格式错误 → `ERROR`；格式正确但文件不存在 → `[!] No matching file`**，便于区分。
 
+---
+
 ### 命令行启动参数
 
 | 参数 | 说明 |
 |------|------|
 | `-c` / `--chinese` | 进入中文交互模式 |
-| `--root <dir>` | 指定项目根目录（覆盖 `SUCODES_ROOT`） |
+| `--root <dir>` | 指定项目根目录（覆盖环境变量和配置文件） |
 | `--version` | 显示版本号 |
 | `-h` / `--help` | 显示用法帮助（随 `-c` 语言） |
 
-### 环境变量
+---
 
-| 变量 | 说明 |
-|------|------|
-| `SUCODES_ROOT` | 项目根目录路径（包含 `DDOS/` 的目录）。`build.bat` 会自动设置；手动设置后可在任意目录启动 |
+### 项目根目录的查找优先级
+
+`Sucodesuddos` 启动时按以下顺序确定项目根目录：
+
+1. `--root <dir>`（命令行参数，最高优先级）
+2. `SUCODES_ROOT` 环境变量
+3. 配置文件（`install.sh` / `build.bat` 自动写入）
+4. exe 所在目录（仅 Windows frozen 模式）
+5. 当前工作目录（兜底）
+
+只要前 3 项任一命中，就**无需 `cd` 到项目目录**。
+
+---
+
+### 环境变量与配置文件
+
+| 名称 | 平台 | 说明 |
+|------|------|------|
+| `SUCODES_ROOT` | Windows / Linux / macOS | 项目根目录路径（可选，覆盖配置文件） |
+| 配置文件（Windows） | 用户环境变量 | `build.bat` 自动写入 `SUCODES_ROOT` |
+| 配置文件（Linux / macOS） | `~/.local/share/Sucodesuddos/config`（用户级）<br>`/usr/local/share/Sucodesuddos/config`（系统级） | `install.sh` 自动写入 `SUCODES_ROOT=<路径>` |
 
 手动设置（Windows，永久）：
 
@@ -299,18 +386,40 @@ $ Sucodesuddos -c
 setx SUCODES_ROOT "D:\path\to\DDOS-Attack"
 ```
 
-（Linux / macOS）：
+手动设置（Linux / macOS）：
 
 ```bash
 export SUCODES_ROOT=/path/to/DDOS-Attack
 ```
 
+---
+
 ### 卸载
 
-删除 `%LOCALAPPDATA%\Sucodesuddos\` 目录，再从用户 PATH 中移除该目录即可。若需同时清除 `SUCODES_ROOT`：
+**Windows**：
 
 ```cmd
+REM 1. 删除安装目录
+rmdir /s /q "%LOCALAPPDATA%\Sucodesuddos"
+
+REM 2. 从用户 PATH 中移除 %LOCALAPPDATA%\Sucodesuddos（通过系统环境变量 GUI 或 PowerShell）
+
+REM 3. 删除 SUCODES_ROOT（可选）
 REG delete HKCU\Environment /v SUCODES_ROOT /f
+```
+
+**Linux / macOS**：
+
+```bash
+# 用户级安装
+rm -rf ~/.local/share/Sucodesuddos
+rm -f  ~/.local/bin/Sucodesuddos
+
+# 系统级安装
+sudo rm -rf /usr/local/share/Sucodesuddos
+sudo rm -f  /usr/local/bin/Sucodesuddos
+
+# 不需要清理环境变量（install.sh 不写环境变量）
 ```
 
 ---
@@ -344,7 +453,7 @@ REG delete HKCU\Environment /v SUCODES_ROOT /f
 ### Sucodesuddos Shell
 
 - **Python 3.8+**（打包 exe 和 `run .py` 均需要）
-- **PyInstaller**（`build.bat` 会自动安装）
+- **PyInstaller**（`build.bat` / `install.sh --binary` 会自动安装）
 - 可选：`javac` / `java` / `gcc`（用于 `run` 编译 `.java` / `.c`）
 
 ---
