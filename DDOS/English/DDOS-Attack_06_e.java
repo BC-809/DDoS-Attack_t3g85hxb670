@@ -249,12 +249,18 @@ class DDOSAttack {
     // ==================== Probe result ====================
     static class ProbeResult {
         boolean tcpReachable = false;
-        Boolean udpReachable = null;
+        boolean tcpRefused = false;      // TCP explicitly refused (not timeout)
+        Boolean udpReachable = null;     // true=responded, false=ICMP unreachable, null=timeout
         String tcpDetail = "";
         String udpDetail = "";
 
+        // Trigger scan when:
+        //   1. UDP explicitly unreachable (ICMP) -> port definitely closed
+        //   2. TCP explicitly refused + UDP timeout -> host online but target port likely closed
         boolean definitelyInvalid() {
-            return !tcpReachable && Boolean.FALSE.equals(udpReachable);
+            if (Boolean.FALSE.equals(udpReachable)) return true;
+            if (tcpRefused && udpReachable == null) return true;
+            return false;
         }
 
         boolean likelyReachable() {
@@ -266,6 +272,7 @@ class DDOSAttack {
     static ProbeResult probeTarget(String ip, int port, boolean tcpMode, Logger logger) {
         ProbeResult r = new ProbeResult();
 
+        // ---- TCP probe ----
         try (Socket s = new Socket()) {
             s.connect(new InetSocketAddress(ip, port), TCP_PROBE_TIMEOUT_MS);
             r.tcpReachable = true;
@@ -273,18 +280,28 @@ class DDOSAttack {
         } catch (SocketTimeoutException e) {
             r.tcpDetail = "TCP timeout (" + TCP_PROBE_TIMEOUT_MS + "ms)";
         } catch (ConnectException e) {
-            r.tcpDetail = "TCP refused: " + e.getMessage();
+            r.tcpRefused = true;
+            r.tcpDetail = "TCP refused: " + (e.getMessage() != null ? e.getMessage() : "connection refused");
         } catch (Exception e) {
             r.tcpDetail = "TCP error: " + e.getClass().getSimpleName()
                     + " (" + e.getMessage() + ")";
         }
 
-        if (tcpMode) return r;
+        if (tcpMode) {
+            // TCP mode: TCP refused = port closed
+            if (r.tcpRefused) {
+                r.udpReachable = Boolean.FALSE;
+                r.udpDetail = "skipped (TCP mode, TCP refused)";
+            }
+            return r;
+        }
+
         if (r.tcpReachable) {
             r.udpDetail = "skipped (TCP already reachable)";
             return r;
         }
 
+        // ---- UDP probe ----
         try (DatagramSocket ds = new DatagramSocket()) {
             ds.setSoTimeout(UDP_PROBE_TIMEOUT_MS);
             ds.connect(InetAddress.getByName(ip), port);
@@ -300,18 +317,11 @@ class DDOSAttack {
                 r.udpReachable = null;
                 r.udpDetail = "UDP no response (may be open but silent, or filtered)";
             } catch (SocketException se) {
+                // Any non-timeout SocketException is treated as ICMP unreachable.
+                // Windows often throws SocketException with null message on ICMP.
+                r.udpReachable = Boolean.FALSE;
                 String m = se.getMessage();
-                String lower = (m == null) ? "" : m.toLowerCase();
-                if (lower.contains("refused")
-                        || lower.contains("unreachable")
-                        || lower.contains("reset")
-                        || lower.contains("connection")) {
-                    r.udpReachable = Boolean.FALSE;
-                    r.udpDetail = "UDP ICMP unreachable: " + m;
-                } else {
-                    r.udpReachable = null;
-                    r.udpDetail = "UDP socket error: " + m;
-                }
+                r.udpDetail = "UDP ICMP unreachable: " + (m != null ? m : "no message (Windows ICMP)");
             }
         } catch (UnknownHostException e) {
             r.udpDetail = "UDP unknown host: " + e.getMessage();
@@ -325,7 +335,7 @@ class DDOSAttack {
     }
 
     static void printProbeResult(ProbeResult r, Logger logger) {
-        logger.log("    TCP: " + (r.tcpReachable ? "OPEN" : "not reachable")
+        logger.log("    TCP: " + (r.tcpReachable ? "OPEN" : (r.tcpRefused ? "refused" : "not reachable"))
                 + " (" + r.tcpDetail + ")");
         if (r.udpDetail != null && !r.udpDetail.isEmpty()) {
             String udpState;
@@ -372,7 +382,6 @@ class DDOSAttack {
         return -1;
     }
 
-    // Ask scan mode and run scan. Returns found port or -1 (not found / cancelled).
     static int promptAndScan(String ip, Logger logger, BufferedReader reader) {
         while (true) {
             logger.log("");
@@ -437,10 +446,10 @@ class DDOSAttack {
         }
     }
 
-    // Interactive resolution of a dead port. Returns final port or -1 (cancelled).
     static int interactiveResolvePort(String ip, int originalPort,
                                        Logger logger, BufferedReader reader) {
-        logger.log("[!] Target port " + originalPort + " is clearly unreachable (TCP refused + UDP ICMP unreachable).");
+        logger.log("[!] Target port " + originalPort + " is likely closed or unreachable.");
+        logger.log("    (TCP refused, or UDP ICMP unreachable)");
 
         while (true) {
             System.out.print("[?] Start port scan to find an available port? (y/n): ");
@@ -894,13 +903,15 @@ class DDOSAttack {
         System.out.println();
         System.out.println("[+] Notes:");
         System.out.println("  * By default, a connectivity probe is run (TCP 1s + UDP 500ms).");
-        System.out.println("  * If TCP refused + UDP ICMP unreachable, port is confirmed closed:");
+        System.out.println("  * Scan is triggered when:");
+        System.out.println("    - UDP explicitly unreachable (ICMP), OR");
+        System.out.println("    - TCP explicitly refused + UDP timeout (host online, port likely closed)");
+        System.out.println("  * When triggered:");
         System.out.println("    - Interactive: asks whether to scan ports (quick/full/custom)");
         System.out.println("    - After scan finds a port, target port is switched, then final confirmation");
         System.out.println("    - If scan finds nothing, asks whether to force original port");
         System.out.println("    - With --strict-check, exits immediately");
         System.out.println("    - Without TTY, exits with hint");
-        System.out.println("  * UDP is connectionless; timeout does not mean port is closed.");
         System.out.println("  * Traffic accounting includes headers (UDP +28B, TCP +40B).");
         System.out.println("  * Total attempts are strictly capped via CAS, never exceeds target.");
         System.out.println("  * --yes is required when stdin is not a TTY.");
