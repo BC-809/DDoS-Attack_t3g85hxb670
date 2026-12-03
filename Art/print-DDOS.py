@@ -2,7 +2,6 @@ import os
 import time
 
 def show_banner():
-    clear_screen()
     print("MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM   Sucodesu")
     print("M       MMM M       MMM MMM     MMM MM       MM   Sucodesu")
     print("M  MMMM   M M  MMMM   M M   MMM   M M  MMMMM  M   Sucodesu")
