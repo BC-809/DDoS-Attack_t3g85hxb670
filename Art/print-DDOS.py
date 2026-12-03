@@ -26,7 +26,6 @@ def show_banner():
     print("Starting...")
     time.sleep(1)
 
-    clear_screen()
     ret = os.system("figlet DDOS-Attack 2>/dev/null" if os.name != 'nt' else "figlet DDOS-Attack 2>nul")
     if ret != 0:
         print(r" ____  ____   ___  ____          _   _   _             _     ")
