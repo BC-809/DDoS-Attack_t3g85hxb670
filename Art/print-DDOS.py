@@ -1,9 +1,6 @@
 import os
 import time
 
-def clear_screen():
-    os.system('cls' if os.name == 'nt' else 'clear')
-
 def show_banner():
     clear_screen()
     print("MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM   Sucodesu")
@@ -25,6 +22,7 @@ def show_banner():
     print("1"); time.sleep(1)
     print("Starting...")
     time.sleep(1)
+    print("")
 
     ret = os.system("figlet DDOS-Attack 2>/dev/null" if os.name != 'nt' else "figlet DDOS-Attack 2>nul")
     if ret != 0:
