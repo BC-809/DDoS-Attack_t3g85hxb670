@@ -109,10 +109,10 @@ static void show_banner(void) {
     if (ret != 0) {
         // If figlet is unavailable, use the ASCII fallback
         printf(" ____  ____   ___  ____          _   _   _             _     \n");
-        printf("|  _ \|  _ \ / _ \/ ___|        / \ | |_| |_ __ _  ___| | __ \n");
-        printf("| | | | | | | | | \___ \ _____ / _ \| __| __/ _` |/ __| |/ / \n");
-        printf("| |_| | |_| | |_| |___) |_____/ ___ \ |_| || (_| | (__|   <  \n");
-        printf("|____/|____/ \___/|____/     /_/   \_\__|\__\__,_|\___|_|\_\ \n");   
+        printf("|  _ \\|  _ \\ / _ \\/ ___|        / \\ | |_| |_ __ _  ___| | __ \n");
+        printf("| | | | | | | | | \\___ \\ _____ / _ \\| __| __/ _` |/ __| |/ / \n");
+        printf("| |_| | |_| | |_| |___) |_____/ ___ \\ |_| || (_| | (__|   <  \n");
+        printf("|____/|____/ \\___/|____/     /_/   \\_\\__|\\__\\__,_|\\___|_|\\_\\ \n");
     }
     printf("Author  : Su-StackTrace\n");
     printf("GitHub  : https://github.com/BC-809/DDoS-Attack_t3g85hxb670.git\n\n");
@@ -598,8 +598,8 @@ int main(int argc, char **argv) {
             int bar_len = 30;
             int filled = (int)(bar_len * progress / 100.0);
             char bar[31];
-            memset(bar, '█', filled);
-            memset(bar+filled, '░', bar_len - filled);
+            memset(bar, '=', filled);
+            memset(bar+filled, '-', bar_len - filled);
             bar[bar_len] = '\0';
             double eta = (elapsed / sent) * (g_config.total_packets - sent);
             double rate = sent / elapsed;
