@@ -9,10 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
 
-// DDOSAttack - UDP/TCP flood + Minecraft fake player attack
-// 仅限授权的隔离实验环境使用
-// v1.6.0 - 融合 Minecraft 假人攻击模式（--minecraft / --mc），保留图形界面
-// 类不是 public，文件名任意
+
 class DDOSAttack {
 
     // ==================== 常量 ====================
