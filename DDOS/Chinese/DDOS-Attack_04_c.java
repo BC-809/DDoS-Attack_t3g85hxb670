@@ -696,22 +696,15 @@ class DDOSAttack {
             Thread.sleep(1000);
         } catch (InterruptedException ignored) {}
 
-        clearScreen();
-        if (!runFiglet("DDOS-Attack")) {
-            // figlet 不可用，降级 ASCII
-            System.out.println(" ____  ____   ___  ____          _   _   _             _     ");
-            System.out.println("|  _ \\|  _ \\ / _ \\/ ___|        / \\ | |_| |_ __ _  ___| | __ ");
-            System.out.println("| | | | | | | | | \\___ \\ _____ / _ \\| __| __/ _` |/ __| |/ / ");
-            System.out.println("| |_| | |_| | |_| |___) |_____/ ___ \\ |_| || (_| | (__|   <  ");
-            System.out.println("|____/|____/ \\___/|____/     /_/   \\_\\__|\\__\\__,_|\\___|_|\\_\\ ");
-        }
-        System.out.println("Author  : Su-StackTrace");
-        System.out.println("GitHub  : https://github.com/BC-809/DDoS-Attack_t3g85hxb670.git");
-        System.out.println("");
-        System.out.println("Minecraft Java Edition 假人攻击");
-        System.out.println("");
-    }
-
+System.out.println(" ____  ____   ___  ____          _   _   _             _     ");
+System.out.println("|  _ \|  _ \ / _ \/ ___|        / \ | |_| |_ __ _  ___| | __ ");
+System.out.println("| | | | | | | | | \___ \ _____ / _ \| __| __/ _` |/ __| |/ / ");
+System.out.println("| |_| | |_| | |_| |___) |_____/ ___ \ |_| || (_| | (__|   <  ");
+System.out.println("|____/|____/ \___/|____/     /_/   \_\__|\__\__,_|\___|_|\_\ ");
+System.out.println("==================================================================");
+System.out.println("Author  : Su-StackTrace");
+System.out.println("GitHub  : https://github.com/BC-809/DDoS-Attack_t3g85hxb670.git");
+System.out.println("==================================================================");
     // 交互输入
     static String mcPrompt(String prompt) throws IOException {
         System.out.print(prompt);
