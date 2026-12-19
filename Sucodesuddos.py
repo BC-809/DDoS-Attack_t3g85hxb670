@@ -11,7 +11,7 @@ import tempfile
 import platform
 import re
 
-VERSION = "1.3.3"
+VERSION = "1.3.4"
 PROMPT = "[Sucodesuddos]> "
 
 IS_FROZEN = getattr(sys, 'frozen', False)
@@ -155,7 +155,6 @@ MSG = {
 
 # ==================== Config file reader ====================
 def _load_config_root():
-    # Read project root from install.sh / build.bat generated config
     candidates = [
         os.path.expanduser("~/.local/share/Sucodesuddos/config"),
         "/usr/local/share/Sucodesuddos/config",
@@ -180,6 +179,11 @@ def _load_config_root():
 
 
 class SucodesuddosShell:
+    # IDs whose source is Java (*.java), NOT Python.
+    # 04c / 04e = Minecraft Java fake-player attack (Java-only).
+    # Python variant has been removed from the project.
+    JAVA_IDS = {'04'}
+
     def __init__(self, start_dir=None, lang='en'):
         self.lang = lang
         self.start_dir = start_dir or os.getcwd()
@@ -236,7 +240,6 @@ class SucodesuddosShell:
         except Exception:
             pass
 
-    # ---------- welcome / loop ----------
     def print_welcome(self):
         print(c(C.CYAN, "=" * 66))
         print(c(C.CYAN, f"  Sucodesuddos Shell v{VERSION}"))
@@ -313,7 +316,7 @@ class SucodesuddosShell:
 │   │   ├── DDOS-Attack_01_c.py      → 攻击代码文件（完整版），中文
 │   │   ├── DDOS-Attack_02_c.py      → 快捷版（纯命令行，无艺术字），中文
 │   │   ├── DDOS-Attack_03_c.py      → 可伪造源 IP 版本（需 ROOT 权限），中文
-│   │   ├── DDOS-Attack_04_c.py      → Minecraft Java 假人攻击，中文
+│   │   ├── DDOS-Attack_04_c.java    → Minecraft Java 假人攻击（Java 编译运行），中文
 │   │   ├── DDOS-Attack_05_c.c       → C 语言版本，仅适用于 Windows，中文
 │   │   ├── DDOS-Attack_06_c.java    → Java 版本，中文
 │   │   └── DDOS-Attack_07_c.c       → C 语言版本，仅适用于 Linux，中文
@@ -321,7 +324,7 @@ class SucodesuddosShell:
 │       ├── DDOS-Attack_01_e.py      → 攻击代码文件（完整版），英文
 │       ├── DDOS-Attack_02_e.py      → 快捷版（纯命令行，无艺术字），英文
 │       ├── DDOS-Attack_03_e.py      → 可伪造源 IP 版本（需 ROOT 权限），英文
-│       ├── DDOS-Attack_04_e.py      → Minecraft Java 假人攻击，英文
+│       ├── DDOS-Attack_04_e.java    → Minecraft Java 假人攻击（Java 编译运行），英文
 │       ├── DDOS-Attack_05_e.c       → C 语言版本，仅适用于 Windows，英文
 │       ├── DDOS-Attack_06_e.java    → Java 版本，英文
 │       └── DDOS-Attack_07_e.c       → C 语言版本，仅适用于 Linux，英文
@@ -345,7 +348,7 @@ class SucodesuddosShell:
 │   │   ├── DDOS-Attack_01_c.py      → Attack code file (full version), Chinese
 │   │   ├── DDOS-Attack_02_c.py      → Quick version (pure CLI, no ASCII art), Chinese
 │   │   ├── DDOS-Attack_03_c.py      → Source-IP spoofing version (requires ROOT), Chinese
-│   │   ├── DDOS-Attack_04_c.py      → Minecraft Java fake-player attack, Chinese
+│   │   ├── DDOS-Attack_04_c.java    → Minecraft Java fake-player attack (compiled via javac), Chinese
 │   │   ├── DDOS-Attack_05_c.c       → C language version, Windows only, Chinese
 │   │   ├── DDOS-Attack_06_c.java    → Java version, Chinese
 │   │   └── DDOS-Attack_07_c.c       → C language version, Linux only, Chinese
@@ -353,7 +356,7 @@ class SucodesuddosShell:
 │       ├── DDOS-Attack_01_e.py      → Attack code file (full version), English
 │       ├── DDOS-Attack_02_e.py      → Quick version (pure CLI, no ASCII art), English
 │       ├── DDOS-Attack_03_e.py      → Source-IP spoofing version (requires ROOT), English
-│       ├── DDOS-Attack_04_e.py      → Minecraft Java fake-player attack, English
+│       ├── DDOS-Attack_04_e.java    → Minecraft Java fake-player attack (compiled via javac), English
 │       ├── DDOS-Attack_05_e.c       → C language version, Windows only, English
 │       ├── DDOS-Attack_06_e.java    → Java version, English
 │       └── DDOS-Attack_07_e.c       → C language version, Linux only, English
@@ -400,9 +403,17 @@ class SucodesuddosShell:
             print("             省略或非法后缀时，自动使用当前交互模式的语言")
             print("             （中文模式 → 中文；英文模式 → 英文）")
             print()
+            print("  提示（重要）:")
+            print("    04c / 04e 是 Java 文件（Minecraft Java 假人攻击）")
+            print("    会强制用 javac + java 编译运行，而不是 Python 解释执行")
+            print("    06c / 06e 同样是 Java 文件")
+            print()
             print("  示例（中文模式）:")
             print("    run 01c                        -> 中文完整版 UDP 洪水")
             print("    run 01e                        -> 英文完整版 UDP 洪水")
+            print("    run 04c                        -> 中文 Java Minecraft 假人攻击")
+            print("    run 04e                        -> 英文 Java Minecraft 假人攻击")
+            print("    run 06c                        -> 中文 Java UDP 洪水")
             print("    run 01                         -> 中文（当前模式）")
             print("    run 01n                        -> 中文（非法后缀 → 当前模式）")
             print("    run 02 -t 1.1.1.1 -p 53 -g 1  -> 中文 + 参数")
@@ -423,9 +434,17 @@ class SucodesuddosShell:
             print("           when omitted or invalid, uses the current shell language")
             print("           (Chinese mode -> Chinese; English mode -> English)")
             print()
+            print("  Note (important):")
+            print("    04c / 04e are Java files (Minecraft Java fake-player attack)")
+            print("    they are compiled via javac + java, not run as Python")
+            print("    06c / 06e are also Java files")
+            print()
             print("  Examples (English mode):")
             print("    run 01c                        -> Chinese, full UDP flood")
             print("    run 01e                        -> English, full UDP flood")
+            print("    run 04c                        -> Chinese Java Minecraft bot attack")
+            print("    run 04e                        -> English Java Minecraft bot attack")
+            print("    run 06c                        -> Chinese Java UDP flood")
             print("    run 01                         -> English (current mode)")
             print("    run 01n                        -> English (invalid suffix -> current mode)")
             print("    run 02 -t 1.1.1.1 -p 53 -g 1  -> English with args")
@@ -438,12 +457,16 @@ class SucodesuddosShell:
         if self.lang == 'zh':
             print(c(C.CYAN, "cat - 查看文件内容"))
             print("  cat 01c              例: DDOS-Attack_01_c.py")
+            print("  cat 04c              例: DDOS-Attack_04_c.java")
+            print("  cat 06c              例: DDOS-Attack_06_c.java")
             print("  cat 01 c             同上")
             print("  cat 01               当前模式的语言")
             print("  cat DDOS-Attack_01_c.py")
         else:
             print(c(C.CYAN, "cat - show file content"))
             print("  cat 01c              e.g. DDOS-Attack_01_c.py")
+            print("  cat 04c              e.g. DDOS-Attack_04_c.java")
+            print("  cat 06c              e.g. DDOS-Attack_06_c.java")
             print("  cat 01 c             same")
             print("  cat 01               current shell language")
             print("  cat DDOS-Attack_01_c.py")
@@ -532,7 +555,7 @@ class SucodesuddosShell:
         return 'c' if self.lang == 'zh' else 'e'
 
     def _resolve_target(self, args):
-        # Form 1: digits + alphabetic suffix (01c / 01e / 01n / 01x)
+        # Form 1: digits + alphabetic suffix (01c / 01e / 01n / 01x / 04c / 04e)
         m = re.match(r'^(\d+)([a-zA-Z]+)$', args[0])
         if m:
             id_str = f"{int(m.group(1)):02d}"
@@ -543,21 +566,31 @@ class SucodesuddosShell:
                 lang = 'e'
             else:
                 lang = self._default_lang()
-            file_name = f"DDOS-Attack_{id_str}_{lang}"
+            file_name = self._build_name(id_str, lang)
             return self._find_target(file_name), args[1:]
 
-        # Form 2: pure digits (01 / 1)
+        # Form 2: pure digits (01 / 1) or (04 / 4)
         if args[0].isdigit():
             id_str = f"{int(args[0]):02d}"
             if len(args) >= 2 and args[1].lower() in ('c', 'e'):
                 lang = args[1].lower()
-                file_name = f"DDOS-Attack_{id_str}_{lang}"
+                file_name = self._build_name(id_str, lang)
                 return self._find_target(file_name), args[2:]
-            file_name = f"DDOS-Attack_{id_str}_{self._default_lang()}"
+            file_name = self._build_name(id_str, self._default_lang())
             return self._find_target(file_name), args[1:]
 
         # Form 3: filename
         return self._find_target(args[0]), args[1:]
+
+    def _build_name(self, id_str, lang):
+        """Build the base filename for an ID + language.
+        Java IDs (04, 06) get .java appended; others stay extension-less
+        so _find_target can fuzzy-match .py/.c/.java correctly.
+        """
+        base = f"DDOS-Attack_{id_str}_{lang}"
+        if id_str in self.JAVA_IDS:
+            return base + ".java"
+        return base
 
     def _find_target(self, pattern):
         if os.path.isfile(pattern):
@@ -745,7 +778,9 @@ class SucodesuddosShell:
         if self.project_root:
             art = os.path.join(self.project_root, 'Art', 'print-DDOS.py')
             checks.append(("print-DDOS.py", art, os.path.isfile(art)))
+            # 04 is Java-only (Python variant removed)
             for f in ('DDOS-Attack_01_c.py', 'DDOS-Attack_02_c.py',
+                      'DDOS-Attack_04_c.java',
                       'DDOS-Attack_06_c.java', 'DDOS-Attack_07_c.c'):
                 p = os.path.join(self.project_root, 'DDOS', 'Chinese', f)
                 checks.append((f, p, os.path.isfile(p)))
@@ -773,12 +808,6 @@ def _print_cli_help(lang):
 
 
 def main():
-    # Start directory priority:
-    #   1. --root <dir>
-    #   2. SUCODES_ROOT env var
-    #   3. install.sh / build.bat generated config file
-    #   4. exe directory (frozen mode only)
-    #   5. cwd
     args = sys.argv[1:]
     shell_lang = 'en'
 
