@@ -76,7 +76,7 @@ DDOS-Attack/
 │   │   ├── DDOS-Attack_01_c.py      → Attack code file (full version), Chinese
 │   │   ├── DDOS-Attack_02_c.py      → Quick version (pure CLI, no ASCII art), Chinese
 │   │   ├── DDOS-Attack_03_c.py      → Source-IP spoofing version (requires ROOT), Chinese
-│   │   ├── DDOS-Attack_04_c.py      → Minecraft Java fake-player attack, Chinese
+│   │   ├── DDOS-Attack_04_c.java    → Minecraft Java fake-player attack, Chinese
 │   │   ├── DDOS-Attack_05_c.c       → C language version, Windows only, Chinese
 │   │   ├── DDOS-Attack_06_c.java    → Java version, Chinese
 │   │   └── DDOS-Attack_07_c.c       → C language version, Linux only, Chinese
@@ -84,7 +84,7 @@ DDOS-Attack/
 │       ├── DDOS-Attack_01_e.py      → Attack code file (full version), English
 │       ├── DDOS-Attack_02_e.py      → Quick version (pure CLI, no ASCII art), English
 │       ├── DDOS-Attack_03_e.py      → Source-IP spoofing version (requires ROOT), English
-│       ├── DDOS-Attack_04_e.py      → Minecraft Java fake-player attack, English
+│       ├── DDOS-Attack_04_e.java    → Minecraft Java fake-player attack, English
 │       ├── DDOS-Attack_05_e.c       → C language version, Windows only, English
 │       ├── DDOS-Attack_06_e.java    → Java version, English
 │       └── DDOS-Attack_07_e.c       → C language version, Linux only, English
